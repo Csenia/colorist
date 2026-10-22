@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+{% block title %}{{ report.title }} — Цветотип AI{% endblock %}
+{% block content %}
+
+<div class="bento">
+
+  {# ─── Hero сезона ─── #}
+  <div class="tile tile-hero tile-accent">
+    <div class="tile-label">Цветотип</div>
+    <h1>{{ report.title }}</h1>
+    <p>{{ report.summary }}</p>
+    <div style="margin-top: 18px;">
+      <a href="{{ url_for('register') }}" class="btn btn-secondary">Узнать свой цветотип</a>
+    </div>
+  </div>
+
+  {# ─── Краткое описание ─── #}
+  <div class="tile tile-hero-side tile-soft">
+    <div class="tile-label">Почему такой вывод</div>
+    <p>{{ report.text.split('Почему такой вывод')[1].split('Какие цвета вам идут')[0] | trim }}</p>
+  </div>
+
+  {# ─── Палитра рекомендованных ─── #}
+  <div class="tile tile-wide">
+    <div class="tile-label">Идеально подходит</div>
+    <h2>Лучшие цвета для {{ report.title }}</h2>
+    <div class="palette">
+      {% for name, hex in report.recommended %}
+        <div class="swatch" style="background: {{ hex }};">
+          <span>{{ name }}<br>{{ hex }}</span>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  {# ─── Нейтрали ─── #}
+  <div class="tile tile-half">
+    <div class="tile-label">База гардероба</div>
+    <h3>Нейтрали</h3>
+    <div class="palette">
+      {% for name, hex in report.neutrals %}
+        <div class="swatch swatch-sm" style="background: {{ hex }};">
+          <span>{{ name }}</span>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  {# ─── Чего избегать ─── #}
+  <div class="tile tile-half">
+    <div class="tile-label">Антипалитра</div>
+    <h3>Чего избегать</h3>
+    <div class="palette">
+      {% for name, hex, reason in report.avoid %}
+        <div class="swatch swatch-sm" style="background: {{ hex }};" title="{{ reason }}">
+          <span>{{ name }}</span>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  {# ─── Волосы / металлы / аксессуары ─── #}
+  <div class="tile tile-third">
+    <div class="tile-label">Волосы</div>
+    <h3>Что идёт</h3>
+    <p>{{ report.hair.recommended }}</p>
+    <h3 style="margin-top: 14px;">Чего избегать</h3>
+    <p class="muted">{{ report.hair.avoid }}</p>
+  </div>
+
+  <div class="tile tile-third">
+    <div class="tile-label">Металлы</div>
+    <h3>Какие подходят</h3>
+    <p>{{ report.metals }}</p>
+  </div>
+
+  <div class="tile tile-third">
+    <div class="tile-label">Аксессуары</div>
+    <h3>Что носить</h3>
+    <p>{{ report.accessories }}</p>
+  </div>
+
+  {# ─── FAQ ─── #}
+  <div class="tile tile-wide faq">
+    <div class="tile-label">FAQ</div>
+    <h2>Частые вопросы</h2>
+    <details>
+      <summary>Можно ли носить чёрный цвет?</summary>
+      <p>Чёрный даёт слишком сильный контраст для большинства сезонов.
+         Замените его на тёмно-коричневый, шоколадный или глубокий оттенок из вашей палитры.</p>
+    </details>
+    <details>
+      <summary>Обязательно ли менять весь гардероб?</summary>
+      <p>Нет. Начните с вещей у лица — шарфов, топов, свитеров. Именно они влияют
+         на восприятие цвета кожи.</p>
+    </details>
+    <details>
+      <summary>Насколько точен анализ по фото?</summary>
+      <p>Это предварительная оценка. Освещение, макияж и баланс белого влияют на результат.
+         Для точного определения лучше использовать несколько фото при дневном свете.</p>
+    </details>
+  </div>
+
+  {# ─── CTA ─── #}
+  <div class="tile tile-wide" style="text-align: center; background: var(--surface-2);">
+    <h2>Хотите персональную палитру?</h2>
+    <p class="muted">Загрузите фото — и получите PDF-отчёт с вашими оттенками.</p>
+    <a href="{{ url_for('register') }}" class="btn">Пройти анализ</a>
+  </div>
+
+</div>
+
+{% endblock %}

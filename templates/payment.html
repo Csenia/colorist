@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Оплата заказа #{{ order.id }}</h1>
+
+<div class="card">
+  <h2>Реквизиты для перевода</h2>
+  <p>Сумма: <b>{{ price }} ₽</b></p>
+  <p>Карта: <b class="card-number">{{ card_number }}</b></p>
+  <p>Получатель: <b>{{ card_holder }}</b></p>
+</div>
+
+<div class="card">
+  <h2>Сообщить об оплате</h2>
+  <p>
+    После перевода нажмите кнопку ниже. Администратор получит уведомление
+    на email и подтвердит оплату. У вас осталось попыток:
+    <b>{{ claims_left }}</b> из {{ config.PAYMENT_REQUEST_LIMIT }}.
+  </p>
+
+  <form method="post">
+    {{ form.hidden_tag() }}
+    <label>
+      Комментарий (необязательно)
+      {{ form.note(rows=3) }}
+    </label>
+    <button type="submit" class="btn"
+            {% if claims_left == 0 %}disabled{% endif %}>
+      {{ form.submit.label.text }}
+    </button>
+    {% if claims_left == 0 %}
+      <p class="hint">
+        Лимит исчерпан. Если оплата не подтверждена, напишите администратору.
+      </p>
+    {% endif %}
+  </form>
+</div>
+
+<div class="card">
+  <h2>Что дальше</h2>
+  <p>
+    После подтверждения администратором вы получите PDF-отчёт на email
+    <b>{{ current_user.email }}</b>, а также сможете скачать его в кабинете
+    в разделе «История заказов».
+  </p>
+</div>
+
+<p class="disclaimer">
+  {{ disclaimer }}
+</p>
+{% endblock %}

@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>{{ report.title }}</h1>
+<p class="lead">{{ report.summary }}</p>
+
+{% if order.is_paid() %}
+<div class="actions">
+  <a class="btn" href="{{ url_for('download_pdf', order_id=order.id) }}">
+    Скачать PDF
+  </a>
+</div>
+{% endif %}
+
+<section class="card">
+  <pre class="report-text">{{ report.text }}</pre>
+</section>
+
+<section>
+  <h2>Лучшие цвета</h2>
+  <div class="palette">
+    {% for name, hex in report.recommended %}
+      <div class="swatch" style="background:{{ hex }};">
+        <span>{{ name }}<br>{{ hex }}</span>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section>
+  <h2>Нейтрали</h2>
+  <div class="palette">
+    {% for name, hex in report.neutrals %}
+      <div class="swatch" style="background:{{ hex }};">
+        <span>{{ name }}<br>{{ hex }}</span>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section>
+  <h2>Чего избегать</h2>
+  <div class="palette">
+    {% for name, hex, reason in report.avoid %}
+      <div class="swatch avoid" style="background:{{ hex }};">
+        <span>{{ name }}<br>{{ reason }}</span>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="card">
+  <h2>Волосы</h2>
+  <p><b>Идут:</b> {{ report.hair.recommended }}</p>
+  <p><b>Избегать:</b> {{ report.hair.avoid }}</p>
+
+  <h2>Металлы</h2>
+  <p>{{ report.metals }}</p>
+
+  <h2>Аксессуары</h2>
+  <p>{{ report.accessories }}</p>
+</section>
+
+<p class="disclaimer">
+  Сервис носит информационно-развлекательный характер и не является
+  профессиональной колористической консультацией.
+</p>
+{% endblock %}

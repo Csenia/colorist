@@ -1,0 +1,41 @@
+# Файлы с паролями и ключами
+.env
+.env.*
+!.env.example
+
+# Логи и кэш
+*.log
+logs/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Виртуальное окружение (на сервере оно свое)
+venv/
+.venv/
+env/
+ENV/
+
+# Локальная база данных (если используете SQLite)
+*.sqlite
+*.sqlite3
+*.db
+
+# Сгенерированные PDF-отчеты (они нужны только на сервере)
+generated_reports/
+*.pdf
+
+# Временные файлы и загрузки
+uploads/
+tmp/
+
+# Настройки вашего редактора (VS Code, PyCharm и т.д.)
+.vscode/
+.idea/
+*.swp
+
+# Системные файлы (Windows, Mac)
+.DS_Store
+Thumbs.db
+desktop.ini

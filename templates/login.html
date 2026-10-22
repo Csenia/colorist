@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Вход</h1>
+<form method="post" class="card">
+  {{ form.hidden_tag() }}
+
+  <label>Email
+    {{ form.email(type="email", required=true) }}
+  </label>
+
+  <label>Пароль
+    {{ form.password(required=true) }}
+  </label>
+
+  <button type="submit" class="btn">{{ form.submit.label.text }}</button>
+</form>
+<p>Нет аккаунта? <a href="{{ url_for('register') }}">Зарегистрироваться</a></p>
+{% endblock %}

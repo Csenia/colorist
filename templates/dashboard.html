@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+{% block title %}Кабинет — Цветотип AI{% endblock %}
+{% block content %}
+<h1>Личный кабинет</h1>
+
+
+<section class="card">
+  <h2>Новый анализ</h2>
+  <form method="post" action="{{ url_for('create_order') }}"
+        enctype="multipart/form-data">
+    {{ form.hidden_tag() }}
+    <input type="file" name="photo" accept="image/*" required>
+
+    <label class="checkbox" style="margin-top: 10px;">
+      {{ form.agree() }}
+      <span>
+        Я согласен с
+        <a href="{{ url_for('privacy') }}" target="_blank">обработкой персональных данных</a>
+      </span>
+    </label>
+    {% for error in form.agree.errors %}
+      <div class="flash flash-error">{{ error }}</div>
+    {% endfor %}
+
+    <button type="submit" class="btn">Проанализировать фото</button>
+    <p class="hint">Лимит: {{ config.ANALYZE_LIMIT_PER_DAY }}.</p>
+  </form>
+  
+  <h2>История заказов</h2>
+  {% if orders %}
+    <table class="orders">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Дата</th>
+          <th>Сезон</th>
+          <th>Статус</th>
+          <th>PDF</th>
+          <th>Действие</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for o in orders %}
+        <tr>
+          <td>{{ o.id }}</td>
+          <td>{{ o.created_at.strftime('%d.%m.%Y %H:%M') }}</td>
+          <td>
+            {% if o.is_paid() %}
+              {{ o.season_key or '—' }}
+            {% else %}
+              <span class="muted">— скрыто до оплаты —</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if o.status == 'paid' %}
+              <span class="badge badge-success">Оплачен</span>
+            {% elif o.status == 'payment_claimed' %}
+              <span class="badge badge-warning">Оплата на проверке</span>
+            {% elif o.status == 'rejected' %}
+              <span class="badge badge-danger">Отклонён</span>
+            {% else %}
+              <span class="badge badge-warning">Ожидает оплаты</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if o.is_paid() and o.pdf_path %}
+              <a href="{{ url_for('download_pdf', order_id=o.id) }}">Скачать</a>
+              {% if o.email_sent_at %}<br><small>отправлен на email</small>{% endif %}
+            {% else %}—{% endif %}
+          </td>
+          <td>
+            {% if o.is_paid() %}
+              <a href="{{ url_for('report', order_id=o.id) }}">Отчёт</a>
+            {% else %}
+              <a href="{{ url_for('payment', order_id=o.id) }}">Оплатить</a>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>Пока нет заказов.</p>
+  {% endif %}
+</section>
+{% endblock %}

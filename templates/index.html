@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="bento">
+
+  {# ─── Главный герой ─── #}
+  <div class="tile tile-hero tile-accent">
+    <div class="tile-label">Анализ цветотипа по фото</div>
+    <h1>Узнайте свой цветотип из 12 сезонов — и цвета, которые вам идут</h1>
+    <p>
+      Загрузите чёткое фото анфас при дневном освещении без макияжа и фильтров.
+      Алгоритм определит ваш сезон, покажет палитру, антипалитру
+      и даст рекомендации по волосам, металлам и аксессуарам.
+    </p>
+    <div style="margin-top: 18px;">
+      {% if current_user.is_authenticated %}
+        <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Перейти в кабинет</a>
+      {% else %}
+        <a href="{{ url_for('register') }}" class="btn btn-secondary">Создать аккаунт</a>
+        <a href="{{ url_for('login') }}" class="btn" style="background: rgba(255,255,255,0.15); margin-left: 8px;">Войти</a>
+      {% endif %}
+    </div>
+  </div>
+
+  {# ─── Как это работает ─── #}
+  <div class="tile tile-hero-side">
+    <div class="tile-label">Как это работает</div>
+    <ol style="padding-left: 18px; margin: 0;">
+      <li>Регистрируетесь и загружаете фото.</li>
+      <li>Алгоритм извлекает LAB-цвета кожи, волос и глаз.</li>
+      <li>Определяется цветотип из 12 сезонов.</li>
+      <li>Переводите оплату и сообщаете об этом.</li>
+      <li>Администратор подтверждает — вы получаете PDF-отчёт.</li>
+    </ol>
+  </div>
+
+  {# ─── Сезоны ─── #}
+  <div class="tile tile-wide">
+    <div class="tile-label">12 сезонов</div>
+    <h2>Вся система — на одной странице</h2>
+    <div class="season-grid" style="margin-top: 16px;">
+      {% for key, data in SEASON_DATA.items() %}
+        <a class="season-card" href="{{ url_for('season_page', season_key=key) }}">
+          <div class="season-card-title">{{ data.title }}</div>
+          <div class="season-card-summary">{{ data.summary }}</div>
+          <div class="season-card-dots">
+            {% for name, hex in data.recommended[:5] %}
+              <span class="season-dot" style="background: {{ hex }};" title="{{ name }}"></span>
+            {% endfor %}
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+
+  {# ─── Что вы получите ─── #}
+  <div class="tile tile-third tile-soft">
+    <div class="tile-label">В отчёте</div>
+    <h3>Палитра 20+ оттенков</h3>
+    <p class="muted">Лучшие цвета, нейтрали и антипалитра — с примерами и hex-кодами.</p>
+  </div>
+
+  <div class="tile tile-third tile-soft">
+    <div class="tile-label">В отчёте</div>
+    <h3>Волосы и металлы</h3>
+    <p class="muted">Подходящие оттенки волос, металлы для украшений и аксессуары.</p>
+  </div>
+
+  <div class="tile tile-third tile-soft">
+    <div class="tile-label">В отчёте</div>
+    <h3>PDF-файл</h3>
+    <p class="muted">Готовый PDF с палитрой, который всегда доступен в кабинете.</p>
+  </div>
+
+  {# ─── CTA ─── #}
+  <div class="tile tile-wide" style="text-align: center; background: var(--surface-2);">
+    <h2>Готовы узнать свой цветотип?</h2>
+    <p class="muted">Анализ занимает меньше минуты, оплата — 100 ₽.</p>
+    {% if current_user.is_authenticated %}
+      <a href="{{ url_for('dashboard') }}" class="btn">Загрузить фото</a>
+    {% else %}
+      <a href="{{ url_for('register') }}" class="btn">Создать аккаунт</a>
+    {% endif %}
+  </div>
+
+</div>
+
+{% endblock %}

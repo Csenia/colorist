@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Админ-панель</h1>
+
+<div class="tabs">
+  <a href="{{ url_for('admin_panel', status='pending') }}"
+     class="{% if status == 'pending' %}active{% endif %}">Ожидают</a>
+  <a href="{{ url_for('admin_panel', status='payment_claimed') }}"
+     class="{% if status == 'payment_claimed' %}active{% endif %}">На проверке</a>
+  <a href="{{ url_for('admin_panel', status='paid') }}"
+     class="{% if status == 'paid' %}active{% endif %}">Оплаченные</a>
+  <a href="{{ url_for('admin_panel', status='rejected') }}"
+     class="{% if status == 'rejected' %}active{% endif %}">Отклонённые</a>
+  <a href="{{ url_for('admin_panel', status='all') }}"
+     class="{% if status == 'all' %}active{% endif %}">Все</a>
+</div>
+
+<table class="orders">
+  <thead>
+    <tr>
+      <th>#</th>
+      <th>Дата</th>
+      <th>Email</th>
+      <th>Сезон</th>
+      <th>Статус</th>
+      <th>«Я оплатил»</th>
+      <th>Действия</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for o in orders %}
+    <tr>
+      <td>{{ o.id }}</td>
+      <td>{{ o.created_at.strftime('%d.%m.%Y %H:%M') }}</td>
+      <td>{{ o.user.email }}</td>
+      <td>{{ o.season_key or '—' }}</td>
+      <td>{{ o.status }}</td>
+      <td>{{ o.claim_count }} / {{ config.PAYMENT_REQUEST_LIMIT }}</td>
+      <td>
+        {% if o.status != 'paid' %}
+          <form method="post"
+                action="{{ url_for('admin_confirm', order_id=o.id) }}"
+                style="display:inline">
+            {{ confirm_form.hidden_tag() }}
+            <button class="btn btn-success" type="submit">
+              Подтвердить оплату
+            </button>
+          </form>
+        {% else %}
+          <a href="{{ url_for('report', order_id=o.id) }}">Отчёт</a>
+          {% if o.pdf_path %}
+            · <a href="{{ url_for('download_pdf', order_id=o.id) }}">PDF</a>
+          {% endif %}
+          {% if o.email_sent_at %}
+            <br><small>письмо: {{ o.email_sent_at.strftime('%d.%m %H:%M') }}</small>
+          {% endif %}
+        {% endif %}
+
+        {% if o.status != 'paid' %}
+          <form method="post"
+                action="{{ url_for('admin_reject', order_id=o.id) }}"
+                style="display:inline">
+            {{ reject_form.hidden_tag() }}
+            <input type="text" name="note" placeholder="Причина"
+                   style="width:120px">
+            <button class="btn btn-secondary" type="submit">Отклонить</button>
+          </form>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

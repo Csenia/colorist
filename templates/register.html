@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}Регистрация — ColoristAI{% endblock %}
+{% block content %}
+<h1>Регистрация</h1>
+<form method="post" class="card">
+  {{ form.hidden_tag() }}
+
+  <label>Email
+    {{ form.email(type="email", required=true) }}
+  </label>
+
+  <label>Пароль
+    {{ form.password(required=true, minlength=6) }}
+  </label>
+
+  <label>Повторите пароль
+    {{ form.password2(required=true) }}
+  </label>
+
+  <label class="checkbox">
+    {{ form.agree() }}
+    <span>
+      Я согласен с
+      <a href="{{ url_for('privacy') }}" target="_blank">политикой обработки персональных данных</a>
+    </span>
+  </label>
+  {% for error in form.agree.errors %}
+    <div class="flash flash-error">{{ error }}</div>
+  {% endfor %}
+
+  <button type="submit" class="btn">{{ form.submit.label.text }}</button>
+</form>
+<p>Уже есть аккаунт? <a href="{{ url_for('login') }}">Войти</a></p>
+{% endblock %}
